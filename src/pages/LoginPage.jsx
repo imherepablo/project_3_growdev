@@ -3,6 +3,17 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { getApiErrorMessage } from '../utils/format'
 
+const acceptedImageTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('Falha ao ler arquivo de imagem.'))
+    reader.readAsDataURL(file)
+  })
+}
+
 const initialLoginForm = {
   username: '',
   password: '',
@@ -23,7 +34,7 @@ function LoginPage() {
   const [registerForm, setRegisterForm] = useState(initialRegisterForm)
   const [status, setStatus] = useState({ error: '', success: '', loading: false })
 
-  const redirectTo = location.state?.from?.pathname ?? '/'
+  const redirectTo = '/'
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />
@@ -66,23 +77,50 @@ function LoginPage() {
     }
   }
 
+  const handleImageFileChange = async (event) => {
+    const file = event.target.files?.[0]
+
+    if (!file) {
+      setRegisterForm((current) => ({ ...current, imageUrl: '' }))
+      return
+    }
+
+    if (!acceptedImageTypes.includes(file.type)) {
+      setStatus((current) => ({
+        ...current,
+        error: 'Formato de imagem invalido. Use JPG, PNG ou WEBP.',
+        success: '',
+      }))
+      event.target.value = ''
+      return
+    }
+
+    try {
+      const imageAsDataUrl = await readFileAsDataUrl(file)
+      setRegisterForm((current) => ({ ...current, imageUrl: imageAsDataUrl }))
+      setStatus((current) => ({ ...current, error: '' }))
+    } catch {
+      setStatus((current) => ({
+        ...current,
+        error: 'Nao foi possivel carregar a imagem selecionada.',
+        success: '',
+      }))
+    }
+  }
+
   return (
     <div className="auth-page">
       <div className="auth-card">
         <section className="auth-hero">
-          <div className="brand-mark">Birdie Social</div>
+          <div className="brand-mark">GrowTwitter</div>
           <div className="stack">
-            <h1>Seu feed protegido, rapido e pronto para integrar.</h1>
+            <h1>Entre em segundos e acompanhe o que importa.</h1>
             <p>
-              Cliente React + Vite preparado para autenticar com JWT, carregar o
-              feed, publicar tweets, responder, curtir e seguir outros usuarios.
+              Uma tela de acesso simples para entrar, criar conta e comecar a usar
+              o GrowTwitter sem atrito.
             </p>
           </div>
-          <ul>
-            <li>Rotas protegidas com redirecionamento automatico.</li>
-            <li>Perfil proprio e perfil de outros usuarios.</li>
-            <li>Pagina Explorar com conteudo estatico inspirado no prototipo.</li>
-          </ul>
+          <p className="helper-text">Seu login fica protegido com autenticacao JWT.</p>
         </section>
 
         <section className="auth-panel">
@@ -106,7 +144,7 @@ function LoginPage() {
                   id="username"
                   value={loginForm.username}
                   onChange={(event) => setLoginForm((current) => ({ ...current, username: event.target.value }))}
-                  placeholder="nomeusuario"
+                  placeholder="Seu @usuario ou email"
                 />
               </div>
               <div className="field">
@@ -116,15 +154,12 @@ function LoginPage() {
                   type="password"
                   value={loginForm.password}
                   onChange={(event) => setLoginForm((current) => ({ ...current, password: event.target.value }))}
-                  placeholder="senha123"
+                  placeholder="Sua senha"
                 />
               </div>
               <button type="submit" className="primary-button" disabled={status.loading}>
                 {status.loading ? 'Entrando...' : 'Entrar'}
               </button>
-              <p className="helper-text">
-                O backend fornecido usa `username` no login. Se sua API aceitar email tambem, voce pode manter este mesmo campo.
-              </p>
             </form>
           ) : (
             <form className="form-grid" onSubmit={handleRegisterSubmit}>
@@ -134,7 +169,7 @@ function LoginPage() {
                   id="name"
                   value={registerForm.name}
                   onChange={(event) => setRegisterForm((current) => ({ ...current, name: event.target.value }))}
-                  placeholder="Nome do Usuario"
+                  placeholder="Como devo te chamar?"
                 />
               </div>
               <div className="field">
@@ -143,7 +178,7 @@ function LoginPage() {
                   id="register-username"
                   value={registerForm.username}
                   onChange={(event) => setRegisterForm((current) => ({ ...current, username: event.target.value }))}
-                  placeholder="nomeusuario"
+                  placeholder="Crie seu @usuario"
                 />
               </div>
               <div className="field">
@@ -153,17 +188,18 @@ function LoginPage() {
                   type="password"
                   value={registerForm.password}
                   onChange={(event) => setRegisterForm((current) => ({ ...current, password: event.target.value }))}
-                  placeholder="senha123"
+                  placeholder="Crie uma senha segura"
                 />
               </div>
               <div className="field">
-                <label htmlFor="imageUrl">URL da imagem</label>
+                <label htmlFor="imageFile">Foto de perfil</label>
                 <input
-                  id="imageUrl"
-                  value={registerForm.imageUrl}
-                  onChange={(event) => setRegisterForm((current) => ({ ...current, imageUrl: event.target.value }))}
-                  placeholder="https://exemplo.com/imagem.jpg"
+                  id="imageFile"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  onChange={handleImageFileChange}
                 />
+                <p className="helper-text">Aceita JPG, PNG e WEBP.</p>
               </div>
               <button type="submit" className="primary-button" disabled={status.loading}>
                 {status.loading ? 'Criando conta...' : 'Criar conta'}

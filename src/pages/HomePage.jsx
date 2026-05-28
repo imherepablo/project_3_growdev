@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import TweetCard from '../components/TweetCard'
 import TweetComposer from '../components/TweetComposer'
 import { useAuth } from '../hooks/useAuth'
@@ -9,9 +10,20 @@ import { normalizeTweet } from '../utils/tweets'
 
 function HomePage() {
   const { user } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [tweets, setTweets] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+
+  const focusComposer = useCallback(() => {
+    const composerInput = document.getElementById('home-composer-input')
+
+    if (composerInput) {
+      composerInput.focus()
+      composerInput.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [])
 
   const loadFeed = useCallback(async () => {
     try {
@@ -37,6 +49,26 @@ function HomePage() {
   useEffect(() => {
     loadFeed()
   }, [loadFeed])
+
+  useEffect(() => {
+    const shouldFocusComposer = Boolean(location.state?.focusComposer)
+
+    if (shouldFocusComposer) {
+      focusComposer()
+      navigate(location.pathname, { replace: true, state: {} })
+    }
+  }, [focusComposer, location.pathname, location.state, navigate])
+
+  useEffect(() => {
+    const handleFocusComposer = () => {
+      focusComposer()
+    }
+
+    window.addEventListener('growtwitter:focus-composer', handleFocusComposer)
+    return () => {
+      window.removeEventListener('growtwitter:focus-composer', handleFocusComposer)
+    }
+  }, [focusComposer])
 
   const handleCreateTweet = async (content) => {
     try {
@@ -76,6 +108,7 @@ function HomePage() {
         placeholder="O que esta acontecendo?"
         buttonLabel="Tweetar"
         onSubmit={handleCreateTweet}
+        textareaId="home-composer-input"
       />
 
       {errorMessage ? <div className="error-banner">{errorMessage}</div> : null}

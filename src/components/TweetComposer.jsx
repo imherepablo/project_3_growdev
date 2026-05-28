@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function TweetComposer({ title, placeholder, buttonLabel, onSubmit, compact = false }) {
+function TweetComposer({ title, placeholder, buttonLabel, onSubmit, compact = false, textareaId }) {
   const [content, setContent] = useState('')
 
   const handleSubmit = async (event) => {
@@ -20,6 +20,7 @@ function TweetComposer({ title, placeholder, buttonLabel, onSubmit, compact = fa
       {title ? <h3>{title}</h3> : null}
       <div className="field">
         <textarea
+          id={textareaId}
           rows={compact ? 3 : 5}
           maxLength={300}
           placeholder={placeholder}

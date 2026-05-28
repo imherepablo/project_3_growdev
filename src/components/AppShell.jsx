@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import UserAvatar from './UserAvatar'
 
@@ -11,6 +11,17 @@ const trendingTopics = [
 
 function AppShell() {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const handleTweetButtonClick = () => {
+    if (location.pathname !== '/') {
+      navigate('/', { state: { focusComposer: true } })
+      return
+    }
+
+    window.dispatchEvent(new CustomEvent('growtwitter:focus-composer'))
+  }
 
   return (
     <div className="page-shell">
@@ -41,7 +52,7 @@ function AppShell() {
             </NavLink>
           </nav>
 
-          <button type="button" className="tweet-button">
+          <button type="button" className="tweet-button" onClick={handleTweetButtonClick}>
             Tweetar
           </button>
 

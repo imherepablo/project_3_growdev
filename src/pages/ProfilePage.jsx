@@ -19,8 +19,21 @@ function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
-  const isOwnProfile = user?.id === userId
-  const isFollowing = connections.following.some((item) => item.id === userId)
+  const isOwnProfile = String(user?.id ?? '') === String(userId ?? '')
+  const isFollowing = connections.following.some((item) => String(item.id) === String(userId))
+  const normalizedProfile = profile?.data ?? profile?.user ?? profile?.profile ?? profile
+  const profileName = normalizedProfile?.name ?? (isOwnProfile ? user?.name : '') ?? ''
+  const profileUsername = normalizedProfile?.username ?? (isOwnProfile ? user?.username : '') ?? ''
+  const profileHandle = profileUsername ? `@${profileUsername}` : '@usuario'
+  const profileDescription = isOwnProfile
+    ? 'Este e o seu espaco para compartilhar ideias, noticias e opinioes.'
+    : 'Acompanhe publicacoes recentes deste usuario e suas interacoes.'
+
+  const profileViewModel = {
+    ...normalizedProfile,
+    name: profileName || 'Usuario GrowTwitter',
+    username: profileUsername || 'usuario',
+  }
 
   const loadProfile = useCallback(async () => {
     try {
@@ -104,30 +117,34 @@ function ProfilePage() {
           <div className="section-header section-header-profile">
             <div>
               <h1 className="section-title">
-                {isOwnProfile ? 'Perfil (usuário logado)' : 'Perfil (outro usuário)'}
+                {isOwnProfile ? 'Meu perfil' : 'Perfil'}
               </h1>
-              <p className="muted-text">
-                Perfil de @{profile.username}
-              </p>
+              <p className="muted-text">{profileHandle}</p>
             </div>
           </div>
 
           <div className="profile-hero profile-prototype">
-            <div className="profile-banner" />
+            <div className="profile-banner">
+              <div className="profile-banner-content">
+                <span className="profile-kicker">GrowTwitter</span>
+                <strong>{isOwnProfile ? 'Seu perfil publico' : 'Perfil publico'}</strong>
+              </div>
+            </div>
             <div className="profile-user-row">
-              <UserAvatar user={profile} large />
+              <UserAvatar user={profileViewModel} large />
               <div className="profile-copy">
-                <h2>{profile.name}</h2>
-                <p>@{profile.username}</p>
+                <h2 className="profile-display-name">{profileViewModel.name}</h2>
+                <p className="profile-username">{profileHandle}</p>
+                <p className="profile-bio">{profileDescription}</p>
                 <div className="profile-meta">
-                  <span className="stat-pill">{tweets.length} tweets</span>
-                  <span className="stat-pill">{connections.followers.length} seguidores</span>
-                  <span className="stat-pill">{connections.following.length} seguindo</span>
+                  <span className="stat-pill"><strong>{tweets.length}</strong> tweets</span>
+                  <span className="stat-pill"><strong>{connections.followers.length}</strong> seguidores</span>
+                  <span className="stat-pill"><strong>{connections.following.length}</strong> seguindo</span>
                 </div>
               </div>
               {!isOwnProfile ? (
                 <button type="button" className="follow-button" onClick={handleFollowToggle}>
-                  {isFollowing ? 'Unfollow' : 'Follow'}
+                  {isFollowing ? 'Seguindo' : 'Seguir'}
                 </button>
               ) : null}
             </div>

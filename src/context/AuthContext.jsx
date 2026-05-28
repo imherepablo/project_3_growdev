@@ -5,13 +5,14 @@ import { AuthContext } from './auth-context'
 
 function normalizeAuthResponse(response) {
   const payload = response?.data ?? response
+  const authPayload = payload?.data ?? payload
   const token =
-    payload?.authToken ??
-    payload?.token ??
-    payload?.accessToken ??
-    payload?.jwt ??
+    authPayload?.authToken ??
+    authPayload?.token ??
+    authPayload?.accessToken ??
+    authPayload?.jwt ??
     null
-  const user = payload?.authUser ?? payload?.user ?? payload?.profile ?? null
+  const user = authPayload?.authUser ?? authPayload?.user ?? authPayload?.profile ?? null
 
   return { token, user }
 }
@@ -29,7 +30,17 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const response = await registerRequest(payload)
-    const nextAuth = normalizeAuthResponse(response)
+    let nextAuth = normalizeAuthResponse(response)
+
+    // Some backends create the account but do not return auth credentials on register.
+    if (!nextAuth.token && payload?.username && payload?.password) {
+      const loginResponse = await loginRequest({
+        username: payload.username,
+        password: payload.password,
+      })
+      nextAuth = normalizeAuthResponse(loginResponse)
+    }
+
     setAuth(nextAuth)
     saveStoredAuth(nextAuth)
     return response
