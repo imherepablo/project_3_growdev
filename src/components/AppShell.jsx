@@ -1,5 +1,7 @@
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useTweetModal } from '../hooks/useTweetModal'
+import TweetModal from './TweetModal'
 import UserAvatar from './UserAvatar'
 
 const trendingTopics = [
@@ -9,18 +11,44 @@ const trendingTopics = [
   { category: 'Cinema', title: 'Assunto sobre Filmes e Cinema', age: 'Assunto do Momento' },
 ]
 
+function HomeIcon() {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 11.5 12 4l9 7.5" />
+      <path d="M5.5 10.5V20h13v-9.5" />
+      <path d="M9.5 20v-5.5h5V20" />
+    </svg>
+  )
+}
+
+function ExploreIcon() {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 3 8 21" />
+      <path d="M16 3l-2 18" />
+      <path d="M4 9h17" />
+      <path d="M3 15h17" />
+    </svg>
+  )
+}
+
+function ProfileIcon() {
+  return (
+    <svg className="nav-icon nav-icon-filled" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      <path d="M4.5 20.5c0-4.1 3.2-7 7.5-7s7.5 2.9 7.5 7" />
+    </svg>
+  )
+}
+
 function AppShell() {
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
   const location = useLocation()
+  const { openModal } = useTweetModal()
+  const isProfileRoute = location.pathname.startsWith('/profile')
 
   const handleTweetButtonClick = () => {
-    if (location.pathname !== '/') {
-      navigate('/', { state: { focusComposer: true } })
-      return
-    }
-
-    window.dispatchEvent(new CustomEvent('growtwitter:focus-composer'))
+    openModal()
   }
 
   return (
@@ -36,19 +64,22 @@ function AppShell() {
 
           <nav>
             <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-              <span>⌂ Página Inicial</span>
-            </NavLink>
-            <NavLink
-              to={`/profile/${user?.id}`}
-              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-            >
-              <span>◔ Perfil</span>
+              <HomeIcon />
+              <span>Página Inicial</span>
             </NavLink>
             <NavLink
               to="/explore"
               className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
             >
-              <span># Explorar</span>
+              <ExploreIcon />
+              <span>Explorar</span>
+            </NavLink>
+            <NavLink
+              to={`/profile/${user?.id}`}
+              className={() => `nav-link${isProfileRoute ? ' active' : ''}`}
+            >
+              <ProfileIcon />
+              <span>Perfil</span>
             </NavLink>
           </nav>
 
@@ -56,17 +87,19 @@ function AppShell() {
             Tweetar
           </button>
 
-          <div className="user-chip">
-            <UserAvatar user={user} />
-            <div>
-              <strong>{user?.name}</strong>
-              <div className="muted-text">@{user?.username}</div>
+          <div className="sidebar-footer">
+            <div className="user-chip">
+              <UserAvatar user={user} />
+              <div>
+                <strong>{user?.name}</strong>
+                <div className="muted-text">@{user?.username}</div>
+              </div>
             </div>
-          </div>
 
-          <button type="button" className="logout-link" onClick={logout}>
-            Sair
-          </button>
+            <button type="button" className="logout-link" onClick={logout}>
+              Sair
+            </button>
+          </div>
         </aside>
 
         <main>
@@ -88,6 +121,8 @@ function AppShell() {
           </button>
         </aside>
       </div>
+
+      <TweetModal />
     </div>
   )
 }

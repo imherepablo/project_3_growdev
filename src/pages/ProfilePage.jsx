@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import TweetCard from '../components/TweetCard'
-import TweetComposer from '../components/TweetComposer'
 import UserAvatar from '../components/UserAvatar'
 import { useAuth } from '../hooks/useAuth'
 import { likeTweet, unlikeTweet } from '../services/likes'
@@ -18,6 +17,7 @@ function ProfilePage() {
   const [connections, setConnections] = useState({ followers: [], following: [] })
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const [activeProfileTab, setActiveProfileTab] = useState('tweets')
 
   const isOwnProfile = String(user?.id ?? '') === String(userId ?? '')
   const isFollowing = connections.following.some((item) => String(item.id) === String(userId))
@@ -107,6 +107,49 @@ function ProfilePage() {
     }
   }
 
+  const getFilteredTweets = () => {
+    switch (activeProfileTab) {
+      case 'tweets':
+        return tweets
+      case 'respostas':
+        // Tweets que têm replyTo (respostas a outros tweets)
+        return tweets.filter((tweet) => tweet.replyTo || tweet.inReplyTo)
+      case 'media':
+        // Tweets com mídia (images, videos)
+        return tweets.filter((tweet) => tweet.images?.length > 0 || tweet.video)
+      case 'curtidas':
+        // Tweets que foram curtidos pelo usuário
+        return tweets.filter((tweet) => tweet.likedByMe)
+      default:
+        return tweets
+    }
+  }
+
+  const getEmptyStateMessage = () => {
+    switch (activeProfileTab) {
+      case 'respostas':
+        return {
+          title: 'Postou, recebeu respostas',
+          description: 'As respostas que você receber irão aparecer aqui. Interaja com a comunidade!',
+        }
+      case 'media':
+        return {
+          title: 'Luzes, câmera... anexos!',
+          description: 'Quando você postar tweets com fotos ou vídeos, eles aparecerão aqui.',
+        }
+      case 'curtidas':
+        return {
+          title: 'Sem curtidas ainda',
+          description: 'Seus tweets curtidos aparecerão aqui para você revisitar depois.',
+        }
+      default:
+        return {
+          title: 'Ainda não fez nenhum growteet?',
+          description: 'Quando você publicar tweets, eles aparecerão aqui. Clique em "Tweetar" para começar!',
+        }
+    }
+  }
+
   return (
     <section className="timeline-panel">
       {isLoading ? <div className="loading-state">Carregando perfil...</div> : null}
@@ -119,50 +162,73 @@ function ProfilePage() {
               <h1 className="section-title">
                 {isOwnProfile ? 'Meu perfil' : 'Perfil'}
               </h1>
-              <p className="muted-text">{profileHandle}</p>
             </div>
           </div>
 
           <div className="profile-hero profile-prototype">
-            <div className="profile-banner">
-              <div className="profile-banner-content">
-                <span className="profile-kicker">GrowTwitter</span>
-                <strong>{isOwnProfile ? 'Seu perfil publico' : 'Perfil publico'}</strong>
-              </div>
-            </div>
-            <div className="profile-user-row">
+            <div className="profile-banner"></div>
+            <div className="profile-avatar-section">
               <UserAvatar user={profileViewModel} large />
-              <div className="profile-copy">
-                <h2 className="profile-display-name">{profileViewModel.name}</h2>
-                <p className="profile-username">{profileHandle}</p>
-                <p className="profile-bio">{profileDescription}</p>
-                <div className="profile-meta">
-                  <span className="stat-pill"><strong>{tweets.length}</strong> tweets</span>
-                  <span className="stat-pill"><strong>{connections.followers.length}</strong> seguidores</span>
-                  <span className="stat-pill"><strong>{connections.following.length}</strong> seguindo</span>
+            </div>
+            <div className="profile-info-section">
+              <div className="profile-header-row">
+                <div className="profile-copy">
+                  <h2 className="profile-display-name">{profileViewModel.name}</h2>
+                  <div className="profile-meta">
+                    <span className="stat-pill"><strong>{tweets.length}</strong> tweets</span>
+                    <span className="stat-pill"><strong>{connections.followers.length}</strong> seguidores</span>
+                    <span className="stat-pill"><strong>{connections.following.length}</strong> seguindo</span>
+                  </div>
                 </div>
+                {!isOwnProfile ? (
+                  <button type="button" className="follow-button" onClick={handleFollowToggle}>
+                    {isFollowing ? 'Seguindo' : 'Seguir'}
+                  </button>
+                ) : null}
               </div>
-              {!isOwnProfile ? (
-                <button type="button" className="follow-button" onClick={handleFollowToggle}>
-                  {isFollowing ? 'Seguindo' : 'Seguir'}
-                </button>
-              ) : null}
             </div>
           </div>
 
-          {isOwnProfile ? (
-            <TweetComposer
-              title="Tweetar no seu perfil"
-              placeholder="Compartilhe algo com seus seguidores"
-              buttonLabel="Publicar"
-              onSubmit={handleCreateOwnTweet}
-            />
+          <div className="tabs-container">
+            <button
+              type="button"
+              className={`tab-button ${activeProfileTab === 'tweets' ? 'active' : ''}`}
+              onClick={() => setActiveProfileTab('tweets')}
+            >
+              Tweets
+            </button>
+            <button
+              type="button"
+              className={`tab-button ${activeProfileTab === 'respostas' ? 'active' : ''}`}
+              onClick={() => setActiveProfileTab('respostas')}
+            >
+              Respostas
+            </button>
+            <button
+              type="button"
+              className={`tab-button ${activeProfileTab === 'media' ? 'active' : ''}`}
+              onClick={() => setActiveProfileTab('media')}
+            >
+              Mídia
+            </button>
+            <button
+              type="button"
+              className={`tab-button ${activeProfileTab === 'curtidas' ? 'active' : ''}`}
+              onClick={() => setActiveProfileTab('curtidas')}
+            >
+              Curtidas
+            </button>
+          </div>
+
+          {!getFilteredTweets().length ? (
+            <div className="empty-state">
+              <h3>{getEmptyStateMessage().title}</h3>
+              <p>{getEmptyStateMessage().description}</p>
+            </div>
           ) : null}
 
-          {!tweets.length ? <div className="empty-state">Este perfil ainda nao possui tweets publicados.</div> : null}
-
           <div className="stack">
-            {tweets.map((tweet) => (
+            {getFilteredTweets().map((tweet) => (
               <TweetCard
                 key={tweet.id}
                 tweet={tweet}

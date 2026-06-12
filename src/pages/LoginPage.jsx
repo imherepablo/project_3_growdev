@@ -58,6 +58,34 @@ function LoginPage() {
   const handleRegisterSubmit = async (event) => {
     event.preventDefault()
     try {
+      // Validações de comprimento mínimo
+      if (registerForm.name.trim().length < 5) {
+        setStatus({
+          error: 'O nome deve ter no mínimo 5 caracteres.',
+          success: '',
+          loading: false,
+        })
+        return
+      }
+
+      if (registerForm.username.trim().length < 5) {
+        setStatus({
+          error: 'O username deve ter no mínimo 5 caracteres.',
+          success: '',
+          loading: false,
+        })
+        return
+      }
+
+      if (registerForm.password.length < 6) {
+        setStatus({
+          error: 'A senha deve ter no mínimo 6 caracteres.',
+          success: '',
+          loading: false,
+        })
+        return
+      }
+
       setStatus({ error: '', success: '', loading: true })
       await register({
         ...registerForm,
@@ -190,16 +218,6 @@ function LoginPage() {
                   onChange={(event) => setRegisterForm((current) => ({ ...current, password: event.target.value }))}
                   placeholder="Crie uma senha segura"
                 />
-              </div>
-              <div className="field">
-                <label htmlFor="imageFile">Foto de perfil</label>
-                <input
-                  id="imageFile"
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp"
-                  onChange={handleImageFileChange}
-                />
-                <p className="helper-text">Aceita JPG, PNG e WEBP.</p>
               </div>
               <button type="submit" className="primary-button" disabled={status.loading}>
                 {status.loading ? 'Criando conta...' : 'Criar conta'}

@@ -15,6 +15,7 @@ function HomePage() {
   const [tweets, setTweets] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const [activeTab, setActiveTab] = useState('for-you')
 
   const focusComposer = useCallback(() => {
     const composerInput = document.getElementById('home-composer-input')
@@ -93,32 +94,47 @@ function HomePage() {
     }
   }
 
+  const getFilteredTweets = () => {
+    if (activeTab === 'for-you') {
+      return tweets
+    }
+    // "Seguindo" - mostrar apenas tweets de usuários seguidos
+    return tweets.filter((tweet) => tweet.author?.isFollowed)
+  }
+
   return (
     <section className="timeline-panel">
       <div className="section-header">
         <div>
           <h1 className="section-title">Página Inicial</h1>
-          <p className="muted-text">Feed do usuário logado</p>
         </div>
-        <div className="stat-pill">@{user?.username}</div>
       </div>
 
-      <TweetComposer
-        title="Novo tweet"
-        placeholder="O que esta acontecendo?"
-        buttonLabel="Tweetar"
-        onSubmit={handleCreateTweet}
-        textareaId="home-composer-input"
-      />
+      <div className="tabs-container">
+        <button
+          type="button"
+          className={`tab-button ${activeTab === 'for-you' ? 'active' : ''}`}
+          onClick={() => setActiveTab('for-you')}
+        >
+          Para você
+        </button>
+        <button
+          type="button"
+          className={`tab-button ${activeTab === 'following' ? 'active' : ''}`}
+          onClick={() => setActiveTab('following')}
+        >
+          Seguindo
+        </button>
+      </div>
 
       {errorMessage ? <div className="error-banner">{errorMessage}</div> : null}
       {isLoading ? <div className="loading-state">Carregando feed...</div> : null}
-      {!isLoading && !tweets.length ? (
+      {!isLoading && !getFilteredTweets().length ? (
         <div className="empty-state">Seu feed esta vazio. Siga usuarios ou publique o primeiro tweet.</div>
       ) : null}
 
       <div className="stack">
-        {tweets.map((tweet) => (
+        {getFilteredTweets().map((tweet) => (
           <TweetCard
             key={tweet.id}
             tweet={tweet}

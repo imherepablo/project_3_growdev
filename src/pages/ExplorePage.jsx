@@ -1,37 +1,71 @@
 const exploreItems = [
   {
-    title: 'Arquitetura limpa no frontend',
-    description: 'Organize paginas, componentes, servicos e hooks para reduzir acoplamento e facilitar evolucao.',
+    category: 'Esportes',
+    title: 'Assunto sobre esportes',
+    tweets: '',
   },
   {
-    title: 'JWT com experiencia suave',
-    description: 'Persistencia em localStorage, rotas protegidas e interceptors deixam a autenticacao transparente.',
+    category: 'Assunto do Momento em Brasil',
+    title: 'Assunto do Momento',
+    tweets: '1,1M growtweets',
   },
   {
-    title: 'Replies logo abaixo do tweet',
-    description: 'A interface foi desenhada para respeitar o requisito do prototipo e manter o contexto da conversa visivel.',
+    category: 'Música - Assunto do Momento',
+    title: 'Assunto sobre Música',
+    tweets: '1,1M growtweets',
   },
   {
-    title: 'Explorar estatico',
-    description: 'Esta pagina pode crescer depois para busca real, hashtags ou ranking de usuarios mais ativos.',
+    category: 'Política - Assunto do Momento',
+    title: 'Assunto sobre Política',
+    tweets: '1,1M growtweets',
+  },
+  {
+    category: 'Cinema - Assunto do Momento',
+    title: 'Assunto sobre Filmes e Cinema',
+    tweets: '1,1M growtweets',
+  },
+  {
+    category: 'Entretenimento - Assunto do Momento',
+    title: 'Assunto sobre Entretenimento',
+    tweets: '1,1M growtweets',
+  },
+  {
+    category: 'Arte & Cultura - Assunto do Momento',
+    title: 'Assunto sobre Arte & Cultura',
+    tweets: '1,1M growtweets',
+  },
+  {
+    category: 'Assunto do Momento em São Paulo',
+    title: 'Assunto do Momento em São Paulo',
+    tweets: '1,1M growtweets',
+  },
+  {
+    category: 'Política - Assunto do Momento',
+    title: 'Assunto sobre Política',
+    tweets: '1,1M growtweets',
+  },
+  {
+    category: 'Estrelas do Cinema - Assunto do Momento',
+    title: 'Assunto sobre Estrelas do Cinema',
+    tweets: '1,1M growtweets',
   },
 ]
 
 function ExplorePage() {
   return (
-    <section className="timeline-panel">
-      <div className="section-header">
-        <div>
-          <h1 className="section-title">Explorar</h1>
-          <p className="muted-text">Conteudo estatico para espelhar a tela do prototipo e abrir espaco para futuras evolucoes.</p>
-        </div>
+    <section className="timeline-panel explore-panel">
+      <div className="explore-tabs">
+        <button type="button" className="explore-tab active">
+          Para você
+        </button>
       </div>
 
-      <div className="stack">
-        {exploreItems.map((item) => (
-          <article key={item.title} className="explore-card">
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
+      <div className="explore-list">
+        {exploreItems.map((item, index) => (
+          <article key={`${item.category}-${item.title}-${index}`} className="explore-topic">
+            <p>{item.category}</p>
+            <h2>{item.title}</h2>
+            {item.tweets ? <span>{item.tweets}</span> : null}
           </article>
         ))}
       </div>
