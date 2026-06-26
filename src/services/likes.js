@@ -1,8 +1,9 @@
 import { api } from './api'
+import { unwrapResponse } from './response'
 
 export async function likeTweet(tweetId) {
   const { data } = await api.post('/likes', { tweetId })
-  return data
+  return unwrapResponse(data)
 }
 
 export async function unlikeTweet(tweetId) {

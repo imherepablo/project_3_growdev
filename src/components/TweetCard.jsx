@@ -29,7 +29,7 @@ function TweetCard({ tweet, currentUserId, onToggleLike, onRefresh }) {
   const [isDeleting, setIsDeleting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const author = normalizedTweet.author ?? {}
-  const isOwner = currentUserId === normalizedTweet.authorId
+  const isOwner = String(currentUserId ?? '') === String(normalizedTweet.authorId ?? author.id ?? '')
 
   const handleReply = async (content) => {
     try {

@@ -1,28 +1,29 @@
 import { api } from './api'
+import { unwrapListResponse, unwrapResponse } from './response'
 
 export async function getFeed() {
   const { data } = await api.get('/feed')
-  return Array.isArray(data) ? data : []
+  return unwrapListResponse(data)
 }
 
 export async function getUserTweets(userId) {
   const { data } = await api.get(`/users/${userId}/tweets`)
-  return Array.isArray(data) ? data : []
+  return unwrapListResponse(data)
 }
 
 export async function getTweetById(id) {
   const { data } = await api.get(`/tweets/${id}`)
-  return data
+  return unwrapResponse(data)
 }
 
 export async function createTweet(payload) {
   const { data } = await api.post('/tweets', payload)
-  return data
+  return unwrapResponse(data)
 }
 
 export async function createReply(payload) {
   const { data } = await api.post('/replies', payload)
-  return data
+  return unwrapResponse(data)
 }
 
 export async function deleteTweet(id) {
